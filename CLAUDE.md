@@ -1,0 +1,45 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Zweck
+
+Tool zum Pflegen des jährlich fortlaufenden Gaming-Logs im Forum Nintendo-Online.de (Thread „Gaming-Log 2026“, ein Beitrag pro Monat). Das Tool erzeugt den Forum-Markdown (Discourse) für den Monatsbeitrag.
+
+## Befehle
+
+Ziel ist .NET 11 (`net11.0`, die App `net11.0-windows`, WPF).
+
+```
+dotnet build NoGamingLog.slnx
+dotnet test tests/NoGamingLog.Tests
+dotnet test tests/NoGamingLog.Tests --filter "FullyQualifiedName~ParserWriterTests.RoundTripKeepsContent"   # einzelner Test
+dotnet run --project src/NoGamingLog.App
+```
+
+## Architektur
+
+- `src/NoGamingLog.Core` – gesamte Logik ohne UI-Abhängigkeit:
+  - Modell `LogDocument` → `Platform` → `Game` (alle `INotifyPropertyChanged`). `LogDocument.Attach()` verdrahtet die Änderungsverfolgung und löst `Changed` bei jeder verschachtelten Änderung aus; das löst den Autosave der App aus. `Attach()` muss nach Laden/Import aufgerufen werden.
+  - `ForumPostWriter` erzeugt den Beitrag, `ForumPostParser` liest einen bestehenden Beitrag ein (Import). Beide müssen zueinander passen; `RoundTripKeepsContent` sichert das ab.
+  - `ForumUrlCleaner` kürzt Forum-Links auf `https://forum.nintendo-online.de/t//{Thema}/{Beitrag}`. `Game.Link` ruft ihn im Setter auf, Links sind also immer bereits gekürzt.
+  - `LogStore` speichert als JSON in `data/` (im Repo-Root, per `.gitignore` ignoriert; gefunden wird es über `.slnx`/`.git` oberhalb des Programmordners). `data/archiv/` enthält Sicherungen vor „Neuer Monat“ und vor Import.
+  - `LogDocument.CreateNextYear()` (Jahreswechsel) übernimmt nur Spiele ohne 🏁/🛑, setzt ▶ zurück, leert alle Kommentare ohne Lock (`Game.CommentLocked`) und „Außerdem“, behält Plattformen. `StartNewMonth()` setzt ▶ zurück und leert ebenfalls alle ungesperrten Kommentare. Archivdateien heißen `gaming-log-<Zeitstempel>[-<label>].json`; `LogStore.ListArchives()` liest sie.
+  - Der Kommentar ist reines Forum-Markdown, auch mehrzeilig. Folgezeilen eines Listenpunkts (z. B. ein `[details]`-Block mit Tabelle) gehören für den Parser zum Kommentar; beginnt der Kommentar mit `[details`, `>` oder `|`, schreibt der Writer ihn ohne Pfeil in die nächste Zeile. Leerzeilen im Kommentar entfallen. `Game.LegacyDetails` liest nur das frühere Feld `Details` aus alten JSON-Dateien und hängt es an den Kommentar an. `ForumMarkdown.ForPreview` macht Beitrags-Markdown für den Viewer lesbar (Status-Icons, Tabellen).
+  - Zusatzfelder: `AppConfig.ExtraFields` (Label + Code wie `:trophy:`) liegt in `data/config.json`. Gesetzte Codes stehen pro Spiel in `Game.Extras`, der Writer schreibt sie nach den drei festen Status-Kürzeln (Reihenfolge laut Konfiguration). Der Parser behält jedes unbekannte `:code:` am Zeilenanfang als Extra, auch ohne Konfiguration. `ForumMarkdown.ForPreview` löst sie bewusst nicht in Symbole auf.
+- `src/NoGamingLog.App` – WPF-Oberfläche (`MainWindow`, Code-behind, kein MVVM-Framework). `TextInputWindow` (Eingabedialog), `ArchiveWindow` (Archiv ansehen/wiederherstellen) und `SettingsWindow` (Zusatzfelder und Thread-Link; `AppConfig.ThreadUrl`) und `AboutWindow` sind im Code gebaut. Name, GitHub-Nutzer und Repo-URL stehen in `AppInfo`; der Produktname „Nintendo-Online Gaming-Log“ steht auch in der csproj und im Fenstertitel. Das Projekt ist ein inoffizielles Fan-Tool (kein Teil von Nintendo-Online.de), das About-Fenster sagt das ausdrücklich. Die Spalten der Zusatzfelder entstehen zur Laufzeit in `MainWindow.ReloadExtraColumns`. Markdown-Ansichten nutzen `Markdig.Wpf` (`MarkdownViewer`).
+- Hinweis: Läuft die App noch, ist ihre `.exe` gesperrt. Zum Prüfen dann mit `dotnet build src/NoGamingLog.App -p:OutDir=<anderer Ordner>/` bauen.
+
+## Repository
+
+- Lizenz: MIT (`LICENSE`, Copyright „Garo263“).
+- GitHub-Repo `Garo263/no-gaming-log`: PRs dürfen nur Collaborators erstellen (`pull_request_creation_policy=collaborators_only`). Änderungen an `main` sollen nur über PRs laufen; Branch-Schutz/Rulesets gehen erst, wenn das Repo öffentlich ist (oder mit GitHub Pro).
+
+## Fachliche Regeln (aus dem Forumsformat)
+
+- Status-Symbole: `:play_button:` (Update oder Neu, **nur für den aktuellen Monat**), `:chequered_flag:` (abgeschlossen) und `:stop_sign:` (abgebrochen) bleiben dauerhaft. Sie können kombiniert werden, Reihenfolge im Text: play, flag, stop. „Neuer Monat“ setzt daher `Played` zurück (und leert ungesperrte Kommentare), 🏁/🛑 bleiben.
+- Spiele sind innerhalb einer Plattform alphabetisch sortiert (ohne Beachtung der Groß-/Kleinschreibung, z. B. „the Berlin Apartment“ unter T). Die Reihenfolge der Plattformen ist frei wählbar und wird in der App festgelegt.
+- Zeilenformat: `* <Status> [Titel](Link) → Kommentar`, Link und Kommentar sind optional. Der Parser akzeptiert auch `->`, der Writer schreibt `→`.
+- Der Link zeigt meist in den Sammelthread für Durchspielberichte (Thread 24207), manchmal in den Thread des Spiels.
+- Zusatztabellen (Pokémon TCG Pocket) stehen einfach im Kommentar (als `[details="Details anzeigen"]`-Block mit `> `-Präfix) und werden mit einem Lock über Monats- und Jahreswechsel gerettet.
+- Ein Stern oder ähnliche Zeichen im Spielnamen (`:star:`) gehören zum Namen.

@@ -1,0 +1,102 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace NoGamingLog.Core;
+
+/// <summary>Ein archivierter Stand (Datei unter archiv/).</summary>
+public sealed record ArchiveInfo(string Path, DateTime Timestamp, string? Label)
+{
+    public override string ToString() =>
+        $"{Timestamp:dd.MM.yyyy HH:mm}" + (Label is null ? "" : $" – {Label.Replace('-', ' ')}");
+}
+
+/// <summary>Speichert den Stand als JSON in einem (git-ignorierten) Datenordner.</summary>
+public sealed partial class LogStore(string directory)
+{
+    static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    [GeneratedRegex(@"^gaming-log-(?<ts>\d{4}-\d{2}-\d{2}-\d{6})(?:-(?<label>.+))?\.json$")]
+    private static partial Regex ArchiveName();
+
+    public string Directory { get; } = directory;
+    public string FilePath => Path.Combine(Directory, "gaming-log.json");
+    string ArchiveDirectory => Path.Combine(Directory, "archiv");
+
+    /// <summary>Sucht ab dem Programmordner nach oben das Repo (.slnx/.git) und nutzt dessen data/-Ordner.</summary>
+    public static string ResolveDataDirectory()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            if (dir.EnumerateFileSystemInfos("*.slnx").Any() || dir.EnumerateFileSystemInfos(".git").Any())
+                return Path.Combine(dir.FullName, "data");
+        }
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NoGamingLog");
+    }
+
+    public LogDocument Load() => File.Exists(FilePath) ? LoadFile(FilePath) : LogDocument.CreateDefault();
+
+    public static LogDocument LoadFile(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return JsonSerializer.Deserialize<LogDocument>(stream, Options) ?? LogDocument.CreateDefault();
+    }
+
+    public void Save(LogDocument doc) => WriteAtomic(FilePath, doc);
+
+    string ConfigPath => Path.Combine(Directory, "config.json");
+
+    public AppConfig LoadConfig()
+    {
+        if (!File.Exists(ConfigPath)) return new AppConfig();
+        using var stream = File.OpenRead(ConfigPath);
+        return JsonSerializer.Deserialize<AppConfig>(stream, Options) ?? new AppConfig();
+    }
+
+    public void SaveConfig(AppConfig config)
+    {
+        System.IO.Directory.CreateDirectory(Directory);
+        var tmp = ConfigPath + ".tmp";
+        File.WriteAllText(tmp, JsonSerializer.Serialize(config, Options));
+        File.Move(tmp, ConfigPath, overwrite: true);
+    }
+
+    /// <summary>Legt eine Kopie des Stands unter archiv/ ab und gibt den Pfad zurück.</summary>
+    /// <param name="label">Optionaler Zusatz im Dateinamen, z. B. „neuer-monat“.</param>
+    public string Archive(LogDocument doc, DateTime now, string? label = null)
+    {
+        var name = $"gaming-log-{now:yyyy-MM-dd-HHmmss}" + (string.IsNullOrWhiteSpace(label) ? "" : "-" + label) + ".json";
+        var path = Path.Combine(ArchiveDirectory, name);
+        WriteAtomic(path, doc);
+        return path;
+    }
+
+    /// <summary>Alle archivierten Stände, neueste zuerst.</summary>
+    public IReadOnlyList<ArchiveInfo> ListArchives()
+    {
+        if (!System.IO.Directory.Exists(ArchiveDirectory)) return [];
+        var list = new List<ArchiveInfo>();
+        foreach (var file in System.IO.Directory.EnumerateFiles(ArchiveDirectory, "gaming-log-*.json"))
+        {
+            var m = ArchiveName().Match(Path.GetFileName(file));
+            if (!m.Success) continue;
+            var ok = DateTime.TryParseExact(m.Groups["ts"].Value, "yyyy-MM-dd-HHmmss",
+                System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var ts);
+            list.Add(new ArchiveInfo(file, ok ? ts : File.GetLastWriteTime(file),
+                m.Groups["label"].Success ? m.Groups["label"].Value : null));
+        }
+        return list.OrderByDescending(a => a.Timestamp).ToList();
+    }
+
+    static void WriteAtomic(string path, LogDocument doc)
+    {
+        System.IO.Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var tmp = path + ".tmp";
+        File.WriteAllText(tmp, JsonSerializer.Serialize(doc, Options));
+        File.Move(tmp, path, overwrite: true);
+    }
+}
