@@ -57,7 +57,7 @@ static class Program
             dc.DrawImage(icon, new Rect(110, 110, 400, 400));
             dc.DrawText(Text("Nintendo-Online", 78, "Segoe UI Semibold", green), new Point(570, 175));
             dc.DrawText(Text("Gaming-Log", 78, "Segoe UI Semibold", green), new Point(570, 265));
-            dc.DrawText(Text("Inoffizielles Fan-Tool für den monatlichen Gaming-Log im Forum", 30, "Segoe UI", muted, 640),
+            dc.DrawText(Text("Inoffizielles Fan-Tool für den monatlichen Gaming-Log in Online-Foren", 30, "Segoe UI", muted, 640),
                 new Point(574, 385));
         }
 
