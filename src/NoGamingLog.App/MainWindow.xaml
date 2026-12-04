@@ -53,7 +53,8 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <TextBlock Text="🔗" FontSize="16" Margin="6,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Text="&#xE71B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Margin="6,0"
+                                   Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -185,13 +186,11 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="Spiel" Binding="{Binding Name}" Width="260" />
-                                <DataGridTemplateColumn Header="🔗" Width="Auto">
-                                    <DataGridTemplateColumn.HeaderStyle>
-                                        <Style TargetType="DataGridColumnHeader">
-                                            <Setter Property="ToolTip" Value="Link zum Spiel oder Durchspielbericht: Klick öffnet den Dialog" />
-                                            <Setter Property="HorizontalContentAlignment" Value="Center" />
-                                        </Style>
-                                    </DataGridTemplateColumn.HeaderStyle>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.Header>
+                                        <TextBlock Text="&#xE71B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
+                                                   HorizontalAlignment="Center" ToolTip="Link zum Spiel oder Durchspielbericht: Klick öffnet den Dialog" />
+                                    </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Button Style="{StaticResource LinkButton}" Click="OnLinkEdit" />
@@ -215,13 +214,11 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellEditingTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="🔒" Width="Auto">
-                                    <DataGridTemplateColumn.HeaderStyle>
-                                        <Style TargetType="DataGridColumnHeader">
-                                            <Setter Property="ToolTip" Value="Kommentar sperren: bleibt bei „Neuer Monat“ und „Neues Jahr“ erhalten" />
-                                            <Setter Property="HorizontalContentAlignment" Value="Center" />
-                                        </Style>
-                                    </DataGridTemplateColumn.HeaderStyle>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.Header>
+                                        <TextBlock Text="🔒" HorizontalAlignment="Center"
+                                                   ToolTip="Kommentar sperren: bleibt bei „Neuer Monat“ und „Neues Jahr“ erhalten" />
+                                    </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <ToggleButton Style="{StaticResource LockToggle}"

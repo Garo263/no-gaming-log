@@ -53,13 +53,10 @@ public partial class MainWindow : Window
             });
             check.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(OnExtraClick));
 
-            var headerStyle = new Style(typeof(DataGridColumnHeader));
-            headerStyle.Setters.Add(new Setter(ToolTipProperty, $"Code im Beitrag: {field.Code}"));
-
+            // Der Tooltip hängt am Kopfinhalt; ein eigener HeaderStyle würde den Fluent-Stil (Dark Mode) ersetzen.
             var column = new DataGridTemplateColumn
             {
-                Header = field.Label,
-                HeaderStyle = headerStyle,
+                Header = new TextBlock { Text = field.Label, ToolTip = $"Code im Beitrag: {field.Code}" },
                 CellTemplate = new DataTemplate { VisualTree = check },
             };
             GamesGrid.Columns.Insert(index++, column);
