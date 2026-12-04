@@ -33,7 +33,7 @@ dotnet run --project src/NoGamingLog.App
 ## Repository
 
 - Lizenz: MIT (`LICENSE`, Copyright „Garo263“).
-- GitHub-Repo `Garo263/no-gaming-log`: PRs dürfen nur Collaborators erstellen (`pull_request_creation_policy=collaborators_only`). Änderungen an `main` sollen nur über PRs laufen; Branch-Schutz/Rulesets gehen erst, wenn das Repo öffentlich ist (oder mit GitHub Pro).
+- GitHub-Repo `Garo263/no-gaming-log`: PRs dürfen nur Collaborators erstellen (`pull_request_creation_policy=collaborators_only`). Aktuell erstellt nur der Maintainer PRs, weitere Personen können später als Collaborators dazukommen. PRs freigibt und mergt ausschließlich der Maintainer (Claude mergt nie). Änderungen an `main` sollen nur über PRs laufen; Branch-Schutz/Rulesets gehen erst, wenn das Repo öffentlich ist (oder mit GitHub Pro).
 
 ## Fachliche Regeln (aus dem Forumsformat)
 

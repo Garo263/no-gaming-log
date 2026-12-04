@@ -53,17 +53,19 @@ public static class ForumPostWriter
         }
         if (any) sb.Append(' ');
 
-        sb.Append(string.IsNullOrEmpty(g.Link) ? g.Name : $"[{g.Name}]({g.Link})");
+        sb.Append(string.IsNullOrEmpty(g.Link)
+            ? g.Name.Replace("->", @"-\>") // sonst hielte der Parser den Rest für den Kommentar
+            : $"[{g.Name.Replace("[", @"\[").Replace("]", @"\]")}]({g.Link})");
         // Leerzeilen im Kommentar entfallen, weil eine Leerzeile den Listenpunkt im Beitrag beenden würde.
         var lines = g.Comment.Replace("\r\n", "\n").Split('\n')
             .Select(l => l.TrimEnd()).Where(l => l.Length > 0).ToList();
         if (lines.Count == 0) { sb.Append('\n'); return; }
 
-        // Blöcke wie [details] oder Tabellen beginnen in der nächsten Zeile, normaler Text hinter dem Pfeil.
         // Listenpunkte im Kommentar werden eingerückt, sonst läse der Parser (und das Forum) sie als neue Spiele.
         for (var i = 1; i < lines.Count; i++)
             if (IsBulletLike(lines[i])) lines[i] = "  " + lines[i];
 
+        // Blöcke wie [details] oder Tabellen beginnen in der nächsten Zeile, normaler Text hinter dem Pfeil.
         var first = lines[0].TrimStart();
         if (first.StartsWith("[details") || first.StartsWith('>') || first.StartsWith('|'))
             sb.Append('\n').Append(string.Join("\n", lines));

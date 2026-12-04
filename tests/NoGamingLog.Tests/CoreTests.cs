@@ -509,3 +509,97 @@ public class ReviewFixTests
         }
     }
 }
+
+public class ReviewFixTests2
+{
+    static int CountChanges(LogDocument doc, Action act)
+    {
+        var n = 0;
+        doc.Changed += (_, _) => n++;
+        act();
+        return n;
+    }
+
+    [Fact]
+    public void AttachTwiceFiresChangedOnce()
+    {
+        var doc = LogDocument.CreateDefault();
+        doc.Platforms[0].Games.Add(new Game { Name = "A" });
+        doc.Attach();
+        doc.Attach();
+        Assert.Equal(1, CountChanges(doc, () => doc.Platforms[0].Games[0].Name = "B"));
+    }
+
+    [Fact]
+    public void ClearedItemsNoLongerRaiseChanged()
+    {
+        var doc = LogDocument.CreateDefault();
+        var platform = doc.Platforms[0];
+        var game = new Game { Name = "A" };
+        platform.Games.Add(game);
+        doc.Attach();
+
+        platform.Games.Clear();
+        Assert.Equal(0, CountChanges(doc, () => game.Name = "B"));
+
+        doc.Platforms.Clear();
+        Assert.Equal(0, CountChanges(doc, () => platform.Name = "X"));
+    }
+
+    [Fact]
+    public void ArchivesInSameSecondDoNotOverwrite()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "nogl-" + Guid.NewGuid());
+        try
+        {
+            var store = new LogStore(dir);
+            var now = new DateTime(2026, 1, 2, 3, 4, 5);
+            var a = store.Archive(LogDocument.CreateDefault(), now, "a/b:c");
+            var b = store.Archive(LogDocument.CreateDefault(), now, "a/b:c");
+
+            Assert.NotEqual(a, b);
+            Assert.True(File.Exists(a) && File.Exists(b));
+            Assert.Equal(2, store.ListArchives().Count);
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
+    public void LegacyDetailsBeforeCommentIsKept()
+    {
+        var game = System.Text.Json.JsonSerializer.Deserialize<Game>("{\"Details\":\"| a | b |\",\"Comment\":\"x\"}")!;
+        Assert.StartsWith("x\n", game.Comment);
+        Assert.Contains("| a | b |", game.Comment);
+        Assert.DoesNotContain("\"Details\"", System.Text.Json.JsonSerializer.Serialize(game));
+    }
+
+    [Theory]
+    [InlineData("Zelda [HD]", "https://example.org/a")]
+    [InlineData("Lone ] bracket", "https://example.org/a")]
+    [InlineData("A -> B", "")]
+    [InlineData("Mit [Klammer] und -> Pfeil", "https://example.org/a")]
+    public void NamesWithBracketsAndArrowsRoundTrip(string name, string link)
+    {
+        var doc = new LogDocument();
+        var p = new Platform { Name = "Switch" };
+        p.Games.Add(new Game { Name = name, Link = link, Comment = "gut" });
+        doc.Platforms.Add(p);
+
+        var game = ForumPostParser.Parse(ForumPostWriter.Write(doc)).Platforms.Single().Games.Single();
+
+        Assert.Equal(name, game.Name);
+        Assert.Equal(link, game.Link);
+        Assert.Equal("gut", game.Comment);
+    }
+
+    [Fact]
+    public void HandWrittenNestedBracketsAreParsedAsLink()
+    {
+        var game = ForumPostParser.Parse("## Switch\n* [Zelda [HD]](https://example.org/a) → ok").Platforms.Single().Games.Single();
+        Assert.Equal("Zelda [HD]", game.Name);
+        Assert.Equal("https://example.org/a", game.Link);
+    }
+}

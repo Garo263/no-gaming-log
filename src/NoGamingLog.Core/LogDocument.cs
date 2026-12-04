@@ -68,36 +68,51 @@ public sealed class LogDocument : ObservableObject
     /// <summary>Verdrahtet die Änderungsverfolgung; nach dem Laden oder Importieren aufrufen.</summary>
     public void Attach()
     {
-        PropertyChanged += OnItemChanged;
-        Platforms.CollectionChanged += OnPlatformsChanged;
-        foreach (var p in Platforms) AttachPlatform(p);
+        if (!_attached)
+        {
+            _attached = true;
+            PropertyChanged += OnItemChanged;
+            Platforms.CollectionChanged += OnCollectionChanged;
+        }
+        Sync();
     }
 
-    void AttachPlatform(Platform p)
+    bool _attached;
+    readonly HashSet<Platform> _attachedPlatforms = [];
+    readonly HashSet<Game> _attachedGames = [];
+
+    /// <summary>
+    /// Gleicht die Handler mit dem aktuellen Inhalt ab. Das deckt auch Clear() (Reset ohne OldItems) ab
+    /// und macht wiederholtes Attach() unschädlich.
+    /// </summary>
+    void Sync()
     {
-        p.PropertyChanged += OnItemChanged;
-        p.Games.CollectionChanged += OnGamesChanged;
-        foreach (var g in p.Games) g.PropertyChanged += OnItemChanged;
+        foreach (var p in _attachedPlatforms.Where(p => !Platforms.Contains(p)).ToList())
+        {
+            p.PropertyChanged -= OnItemChanged;
+            p.Games.CollectionChanged -= OnCollectionChanged;
+            _attachedPlatforms.Remove(p);
+        }
+        foreach (var p in Platforms)
+            if (_attachedPlatforms.Add(p))
+            {
+                p.PropertyChanged += OnItemChanged;
+                p.Games.CollectionChanged += OnCollectionChanged;
+            }
+
+        var games = Platforms.SelectMany(p => p.Games).ToHashSet();
+        foreach (var g in _attachedGames.Where(g => !games.Contains(g)).ToList())
+        {
+            g.PropertyChanged -= OnItemChanged;
+            _attachedGames.Remove(g);
+        }
+        foreach (var g in games)
+            if (_attachedGames.Add(g)) g.PropertyChanged += OnItemChanged;
     }
 
-    void DetachPlatform(Platform p)
+    void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        p.PropertyChanged -= OnItemChanged;
-        p.Games.CollectionChanged -= OnGamesChanged;
-        foreach (var g in p.Games) g.PropertyChanged -= OnItemChanged;
-    }
-
-    void OnPlatformsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (e.OldItems != null) foreach (Platform p in e.OldItems) DetachPlatform(p);
-        if (e.NewItems != null) foreach (Platform p in e.NewItems) AttachPlatform(p);
-        Raise();
-    }
-
-    void OnGamesChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (e.OldItems != null) foreach (Game g in e.OldItems) g.PropertyChanged -= OnItemChanged;
-        if (e.NewItems != null) foreach (Game g in e.NewItems) g.PropertyChanged += OnItemChanged;
+        Sync();
         Raise();
     }
 

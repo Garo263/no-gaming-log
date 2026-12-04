@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace NoGamingLog.Core;
 
-public sealed class Game : ObservableObject
+public sealed class Game : ObservableObject, IJsonOnDeserialized
 {
     string _name = "", _link = "", _comment = "";
     List<string> _extras = [];
@@ -49,11 +49,22 @@ public sealed class Game : ObservableObject
     public string? LegacyDetails
     {
         get => null;
-        set
+        set => _legacyDetails = value;
+    }
+
+    string? _legacyDetails;
+
+    /// <summary>
+    /// Hängt das frühere Details-Feld erst nach dem vollständigen Einlesen an den Kommentar,
+    /// damit die Reihenfolge der JSON-Eigenschaften keine Rolle spielt.
+    /// </summary>
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        if (!string.IsNullOrWhiteSpace(_legacyDetails))
         {
-            if (string.IsNullOrWhiteSpace(value)) return;
-            var block = ForumMarkdown.DetailsBlock(value);
+            var block = ForumMarkdown.DetailsBlock(_legacyDetails);
             Comment = Comment.Length == 0 ? block : Comment + "\n" + block;
         }
+        _legacyDetails = null;
     }
 }

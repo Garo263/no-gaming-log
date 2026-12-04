@@ -98,8 +98,16 @@ public sealed partial class LogStore(string directory)
     /// <param name="label">Optionaler Zusatz im Dateinamen, z. B. „neuer-monat“.</param>
     public string Archive(LogDocument doc, DateTime now, string? label = null)
     {
-        var name = $"gaming-log-{now:yyyy-MM-dd-HHmmss}" + (string.IsNullOrWhiteSpace(label) ? "" : "-" + label) + ".json";
-        var path = Path.Combine(ArchiveDirectory, name);
+        var stem = $"gaming-log-{now:yyyy-MM-dd-HHmmss}";
+        if (!string.IsNullOrWhiteSpace(label))
+        {
+            var clean = string.Concat(label.Trim().Select(c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? '-' : c));
+            stem += "-" + clean;
+        }
+        // Zwei Archive in derselben Sekunde überschreiben sich nicht gegenseitig.
+        var path = Path.Combine(ArchiveDirectory, stem + ".json");
+        for (var n = 2; File.Exists(path); n++)
+            path = Path.Combine(ArchiveDirectory, $"{stem}-{n}.json");
         WriteAtomic(path, doc);
         return path;
     }

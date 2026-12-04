@@ -11,7 +11,8 @@ public static partial class ForumPostParser
     [GeneratedRegex(@"^:(?<s>[a-z0-9_+\-]+):")]
     private static partial Regex Status();
 
-    [GeneratedRegex(@"^\[(?<text>[^\]]+)\]\((?<url>[^)\s]+)\)")]
+    // Linktext darf einfach verschachtelte [..] enthalten und maskierte \[ \] (so schreibt sie der Writer).
+    [GeneratedRegex(@"^\[(?<text>(?:\\.|[^\[\]\\]|\[[^\[\]]*\])+)\]\((?<url>[^)\s]+)\)")]
     private static partial Regex Link();
 
     [GeneratedRegex(@"^\s*[*\-]\s")]
@@ -108,7 +109,7 @@ public static partial class ForumPostParser
         string remainder;
         if (Link().Match(rest) is { Success: true } l)
         {
-            game.Name = l.Groups["text"].Value;
+            game.Name = l.Groups["text"].Value.Replace(@"\[", "[").Replace(@"\]", "]");
             game.Link = l.Groups["url"].Value;
             remainder = rest[l.Length..];
         }
@@ -117,7 +118,7 @@ public static partial class ForumPostParser
             var idx = rest.IndexOf('→');
             var arrow = rest.IndexOf("->", StringComparison.Ordinal);
             if (arrow >= 0 && (idx < 0 || arrow < idx)) idx = arrow;
-            game.Name = (idx < 0 ? rest : rest[..idx]).Trim();
+            game.Name = (idx < 0 ? rest : rest[..idx]).Trim().Replace(@"-\>", "->"); // -\> maskiert einen Pfeil im Namen
             remainder = idx < 0 ? "" : rest[idx..];
         }
 
