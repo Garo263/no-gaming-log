@@ -31,6 +31,12 @@ public static class ForumPostWriter
         return sb.ToString().TrimEnd() + "\n";
     }
 
+    static bool IsBulletLike(string line)
+    {
+        var t = line.TrimStart();
+        return t.Length > 1 && t[0] is '*' or '-' && char.IsWhiteSpace(t[1]);
+    }
+
     static void WriteGame(StringBuilder sb, Game g, IReadOnlyList<ExtraField>? extraOrder)
     {
         sb.Append("* ");
@@ -54,6 +60,10 @@ public static class ForumPostWriter
         if (lines.Count == 0) { sb.Append('\n'); return; }
 
         // Blöcke wie [details] oder Tabellen beginnen in der nächsten Zeile, normaler Text hinter dem Pfeil.
+        // Listenpunkte im Kommentar werden eingerückt, sonst läse der Parser (und das Forum) sie als neue Spiele.
+        for (var i = 1; i < lines.Count; i++)
+            if (IsBulletLike(lines[i])) lines[i] = "  " + lines[i];
+
         var first = lines[0].TrimStart();
         if (first.StartsWith("[details") || first.StartsWith('>') || first.StartsWith('|'))
             sb.Append('\n').Append(string.Join("\n", lines));

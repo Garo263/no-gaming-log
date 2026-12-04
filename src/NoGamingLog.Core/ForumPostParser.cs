@@ -14,6 +14,12 @@ public static partial class ForumPostParser
     [GeneratedRegex(@"^\[(?<text>[^\]]+)\]\((?<url>[^)\s]+)\)")]
     private static partial Regex Link();
 
+    [GeneratedRegex(@"^\s*[*\-]\s")]
+    private static partial Regex BulletLike();
+
+    /// <summary>Codes, die zum Spielnamen gehören (z. B. ein Stern) und nie als Zusatzfeld gelesen werden.</summary>
+    static readonly HashSet<string> NameCodes = [":star:"];
+
     public static LogDocument Parse(string text)
     {
         var doc = new LogDocument();
@@ -59,8 +65,9 @@ public static partial class ForumPostParser
                 continue;
             }
 
+            // Ein eingerückter Listenpunkt unter einem Spiel gehört zu dessen Kommentar (der Writer rückt ihn ein).
             var m = Bullet().Match(line);
-            if (m.Success)
+            if (m.Success && !(last != null && char.IsWhiteSpace(line[0])))
             {
                 last = ParseGame(m.Groups["rest"].Value);
                 current.Games.Add(last);
@@ -68,6 +75,7 @@ public static partial class ForumPostParser
             else if (last != null)
             {
                 // Folgezeile (z. B. [details]-Block mit Tabelle) gehört zum Kommentar des letzten Spiels.
+                line = UnindentBullet(line);
                 last.Comment = last.Comment.Length == 0 ? line.TrimStart() : last.Comment + "\n" + line;
             }
         }
@@ -76,12 +84,16 @@ public static partial class ForumPostParser
         return doc;
     }
 
+    /// <summary>Nimmt die zwei Leerzeichen zurück, die der Writer vor Listenpunkten im Kommentar einfügt.</summary>
+    static string UnindentBullet(string line) =>
+        line.StartsWith("  ") && BulletLike().IsMatch(line[2..]) ? line[2..] : line;
+
     static Game ParseGame(string rest)
     {
         var game = new Game();
         rest = rest.TrimStart();
 
-        while (Status().Match(rest) is { Success: true } s)
+        while (Status().Match(rest) is { Success: true } s && !NameCodes.Contains(s.Value))
         {
             switch (s.Groups["s"].Value)
             {

@@ -40,6 +40,35 @@ public sealed partial class LogStore(string directory)
 
     public LogDocument Load() => File.Exists(FilePath) ? LoadFile(FilePath) : LogDocument.CreateDefault();
 
+    /// <summary>
+    /// Lädt den Stand. Ist die Datei nicht lesbar, wird sie als Sicherung kopiert und der neueste lesbare
+    /// Archivstand (sonst ein leeres Dokument) verwendet. <paramref name="warning"/> beschreibt dann, was passiert ist.
+    /// </summary>
+    public LogDocument LoadOrRecover(out string? warning)
+    {
+        warning = null;
+        try { return Load(); }
+        catch (Exception ex)
+        {
+            string? backup = Path.Combine(Directory, $"gaming-log-defekt-{DateTime.Now:yyyy-MM-dd-HHmmss}.json");
+            try { File.Copy(FilePath, backup, overwrite: false); }
+            catch { backup = null; }
+
+            LogDocument? doc = null;
+            ArchiveInfo? from = null;
+            foreach (var a in ListArchives())
+            {
+                try { doc = LoadFile(a.Path); from = a; break; }
+                catch { /* nächster Stand */ }
+            }
+
+            warning = "Die gespeicherten Daten sind nicht lesbar (" + ex.Message + "). "
+                + (backup is null ? "" : $"Die Datei wurde gesichert als {Path.GetFileName(backup)}. ")
+                + (from is null ? "Es startet ein leerer Stand." : $"Geladen wurde der Archivstand vom {from}.");
+            return doc ?? LogDocument.CreateDefault();
+        }
+    }
+
     public static LogDocument LoadFile(string path)
     {
         using var stream = File.OpenRead(path);

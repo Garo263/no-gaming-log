@@ -428,3 +428,84 @@ public class ExtraFieldTests
         }
     }
 }
+
+public class ReviewFixTests
+{
+    [Fact]
+    public void CommentWithBulletListRoundTrips()
+    {
+        var doc = new LogDocument();
+        var p = new Platform { Name = "Switch" };
+        p.Games.Add(new Game { Name = "A", Comment = "Notizen\n- eins\n- zwei" });
+        p.Games.Add(new Game { Name = "B" });
+        doc.Platforms.Add(p);
+
+        var text = ForumPostWriter.Write(doc);
+        var parsed = ForumPostParser.Parse(text);
+
+        var games = parsed.Platforms.Single().Games;
+        Assert.Equal(["A", "B"], games.Select(g => g.Name));
+        Assert.Equal("Notizen\n- eins\n- zwei", games[0].Comment);
+    }
+
+    [Fact]
+    public void LeadingStarCodeStaysInName()
+    {
+        var game = ForumPostParser.Parse("## Switch\n* :star: Super Mario").Platforms.Single().Games.Single();
+        Assert.Equal(":star: Super Mario", game.Name);
+        Assert.Empty(game.Extras);
+    }
+
+    [Theory]
+    [InlineData("https://forum.nintendo-online.de/t/24207/5", "https://forum.nintendo-online.de/t//24207/5")]
+    [InlineData("https://forum.nintendo-online.de/t/24207/5?u=x", "https://forum.nintendo-online.de/t//24207/5")]
+    [InlineData("https://forum.nintendo-online.de/t/2026/453112", "https://forum.nintendo-online.de/t//453112")]
+    public void UrlWithoutSlugKeepsTopic(string input, string expected) =>
+        Assert.Equal(expected, ForumUrlCleaner.Clean(input));
+
+    [Fact]
+    public void CorruptDataFileIsBackedUpAndArchiveIsUsed()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "nogl-" + Guid.NewGuid());
+        try
+        {
+            var store = new LogStore(dir);
+            var good = new LogDocument();
+            good.Platforms.Add(new Platform { Name = "Aus Archiv" });
+            store.Archive(good, DateTime.Now, "test");
+            File.WriteAllText(store.FilePath, "{ kaputt");
+
+            var doc = store.LoadOrRecover(out var warning);
+
+            Assert.NotNull(warning);
+            Assert.Equal("Aus Archiv", doc.Platforms.Single().Name);
+            Assert.Single(Directory.GetFiles(dir, "gaming-log-defekt-*.json"));
+            Assert.Equal("{ kaputt", File.ReadAllText(Directory.GetFiles(dir, "gaming-log-defekt-*.json")[0]));
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
+    public void CorruptDataFileWithoutArchiveStartsEmpty()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "nogl-" + Guid.NewGuid());
+        try
+        {
+            Directory.CreateDirectory(dir);
+            var store = new LogStore(dir);
+            File.WriteAllText(store.FilePath, "{ kaputt");
+
+            var doc = store.LoadOrRecover(out var warning);
+
+            Assert.NotNull(warning);
+            Assert.NotEmpty(doc.Platforms);
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+        }
+    }
+}

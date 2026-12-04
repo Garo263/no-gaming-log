@@ -24,8 +24,10 @@ public partial class MainWindow : Window
         try { _config = _store.LoadConfig(); }
         catch (Exception ex) { StatusText.Text = "Konfiguration nicht lesbar: " + ex.Message; }
         ReloadExtraColumns();
-        LoadDocument(_store.Load());
-        StatusText.Text = $"Daten: {_store.FilePath}";
+        LoadDocument(_store.LoadOrRecover(out var warning));
+        StatusText.Text = warning ?? $"Daten: {_store.FilePath}";
+        if (warning != null)
+            MessageBox.Show(warning, AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     // ---------- Zusatzfelder ----------
