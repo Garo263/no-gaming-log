@@ -25,12 +25,22 @@ public sealed class SettingsWindow : Window
     /// <summary>Die geprüfte Thread-URL (ohne Query/Fragment) nach OK.</summary>
     public string ThreadUrl { get; private set; } = AppConfig.DefaultThreadUrl;
 
-    public SettingsWindow(Window owner, IEnumerable<ExtraField> current, string threadUrl)
+    readonly ComboBox _themeBox = new() { Width = 220, HorizontalAlignment = HorizontalAlignment.Left };
+
+    /// <summary>Die gewählte Darstellung nach OK.</summary>
+    public ThemeChoice Theme => _themeBox.SelectedIndex switch { 1 => ThemeChoice.Light, 2 => ThemeChoice.Dark, _ => ThemeChoice.System };
+
+    public SettingsWindow(Window owner, IEnumerable<ExtraField> current, string threadUrl, ThemeChoice theme)
     {
+        _themeBox.Items.Add("Windows-Einstellung");
+        _themeBox.Items.Add("Hell");
+        _themeBox.Items.Add("Dunkel");
+        _themeBox.SelectedIndex = theme switch { ThemeChoice.Light => 1, ThemeChoice.Dark => 2, _ => 0 };
+
         Owner = owner;
         Title = "Einstellungen";
         Width = 600;
-        Height = 520;
+        Height = 590;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
 
@@ -46,6 +56,12 @@ public sealed class SettingsWindow : Window
         DockPanel.SetDock(threadLabel, Dock.Top);
         threadPanel.Children.Add(threadLabel);
         threadPanel.Children.Add(_threadBox);
+
+        var themePanel = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
+        var themeLabel = new TextBlock { Text = "Darstellung:", Margin = new Thickness(0, 0, 0, 4) };
+        DockPanel.SetDock(themeLabel, Dock.Top);
+        themePanel.Children.Add(themeLabel);
+        themePanel.Children.Add(_themeBox);
 
         var hint = new TextBlock
         {
@@ -99,9 +115,11 @@ public sealed class SettingsWindow : Window
         bottom.Children.Add(left);
 
         var root = new DockPanel { Margin = new Thickness(10) };
+        DockPanel.SetDock(themePanel, Dock.Top);
         DockPanel.SetDock(threadPanel, Dock.Top);
         DockPanel.SetDock(hint, Dock.Top);
         DockPanel.SetDock(bottom, Dock.Bottom);
+        root.Children.Add(themePanel);
         root.Children.Add(threadPanel);
         root.Children.Add(hint);
         root.Children.Add(bottom);

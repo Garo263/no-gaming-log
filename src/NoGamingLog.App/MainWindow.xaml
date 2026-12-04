@@ -1,10 +1,13 @@
 ﻿<Window x:Class="NoGamingLog.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NoGamingLog.App"
         xmlns:markdig="clr-namespace:Markdig.Wpf;assembly=Markdig.Wpf"
         Title="Nintendo-Online Gaming-Log" Width="1250" Height="760" MinWidth="900" MinHeight="500"
         Closing="OnClosing">
     <Window.Resources>
+        <local:OneLineConverter x:Key="OneLine" />
+
         <Style x:Key="FlagBox" TargetType="CheckBox">
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -12,6 +15,57 @@
         <Style TargetType="DataGridCell">
             <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnCellMouseDown" />
         </Style>
+
+        <!-- Flache Schaltflächen im Kopfband -->
+        <Style x:Key="HeaderButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource HeaderForegroundBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Margin" Value="0,0,2,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HeaderHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HeaderPressedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HeaderFocusBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 🔗 in der Tabelle: gesetzt = kräftig, nicht gesetzt = blass; bearbeitet wird im Dialog -->
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="ToolTip" Value="{Binding Link}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <TextBlock Text="&#xE71B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Margin="6,0"
+                                   Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Link}" Value="">
+                    <Setter Property="Opacity" Value="0.25" />
+                    <Setter Property="ToolTip" Value="Link setzen…" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="LockToggle" TargetType="ToggleButton">
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Focusable" Value="False" />
@@ -47,20 +101,30 @@
     </Window.Resources>
 
     <DockPanel>
-        <ToolBar DockPanel.Dock="Top">
-            <Button Content="📥 Importieren…" Click="OnImport" ToolTip="Vorhandenen Monatsbeitrag (Forum-Markdown) einlesen" />
-            <Button Content="🗓️ Neuer Monat…" Click="OnNewMonth" ToolTip="Stand archivieren, ▶ zurücksetzen und ungesperrte Kommentare leeren" />
-            <Button Content="🎉 Neues Jahr…" Click="OnNewYear" ToolTip="Nur nicht abgeschlossene/abgebrochene Spiele ins neue Jahr übernehmen" />
-            <Button Content="🗄️ Archiv…" Click="OnArchive" ToolTip="Archivierte Stände ansehen oder wiederherstellen" />
-            <Separator />
-            <Button Content="⚙️ Einstellungen…" Click="OnSettings" ToolTip="Zusatzfelder (Label + Code) und Thread-Link konfigurieren" />
-            <Button Content="🌐 Thread" Click="OnOpenThread" ToolTip="Gaming-Log-Thread in Nintendo-Online.de im Browser öffnen" />
-            <Button Content="ℹ️ Über…" Click="OnAbout" ToolTip="Über dieses Programm" />
-            <Separator />
-            <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="Gray" Margin="6,0" />
-        </ToolBar>
+        <!-- Kopfband: Symbol, Name, Aktionen -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource HeaderBackgroundBrush}" Padding="14,8">
+            <DockPanel>
+                <Image DockPanel.Dock="Left" Source="{StaticResource AppIcon}" Width="34" Height="34" Margin="0,0,10,0" />
+                <TextBlock DockPanel.Dock="Left" Text="Nintendo-Online Gaming-Log" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{DynamicResource HeaderForegroundBrush}" VerticalAlignment="Center" Margin="0,0,24,0" />
+                <WrapPanel VerticalAlignment="Center">
+                    <Button Style="{StaticResource HeaderButton}" Content="📥 Importieren…" Click="OnImport" ToolTip="Vorhandenen Monatsbeitrag (Forum-Markdown) einlesen" />
+                    <Button Style="{StaticResource HeaderButton}" Content="🗓️ Neuer Monat…" Click="OnNewMonth" ToolTip="Stand archivieren, ▶ zurücksetzen und ungesperrte Kommentare leeren" />
+                    <Button Style="{StaticResource HeaderButton}" Content="🎉 Neues Jahr…" Click="OnNewYear" ToolTip="Nur nicht abgeschlossene/abgebrochene Spiele ins neue Jahr übernehmen" />
+                    <Button Style="{StaticResource HeaderButton}" Content="🗄️ Archiv…" Click="OnArchive" ToolTip="Archivierte Stände ansehen oder wiederherstellen" />
+                    <Button Style="{StaticResource HeaderButton}" Content="⚙️ Einstellungen…" Click="OnSettings" ToolTip="Darstellung, Zusatzfelder (Label + Code) und Thread-Link" />
+                    <Button Style="{StaticResource HeaderButton}" Content="🌐 Thread" Click="OnOpenThread" ToolTip="Gaming-Log-Thread in Nintendo-Online.de im Browser öffnen" />
+                    <Button Style="{StaticResource HeaderButton}" Content="ℹ️ Über…" Click="OnAbout" ToolTip="Über dieses Programm" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
 
-        <TabControl x:Name="Tabs" SelectionChanged="OnTabChanged">
+        <!-- Statuszeile -->
+        <Border DockPanel.Dock="Bottom" Padding="14,5" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}">
+            <TextBlock x:Name="StatusText" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+        </Border>
+
+        <TabControl x:Name="Tabs" SelectionChanged="OnTabChanged" Margin="8,8,8,4">
             <TabItem Header="Spiele">
                 <Grid Margin="8">
                     <Grid.ColumnDefinitions>
@@ -80,7 +144,7 @@
                         <ListBox x:Name="PlatformList" DisplayMemberPath="Name" SelectionChanged="OnPlatformChanged" />
                     </DockPanel>
 
-                    <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" />
+                    <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent" />
 
                     <Grid Grid.Column="2">
                         <Grid.RowDefinitions>
@@ -122,26 +186,39 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="Spiel" Binding="{Binding Name}" Width="260" />
-                                <DataGridTextColumn Header="Link" Binding="{Binding Link}" Width="230" />
-                                <DataGridTemplateColumn Header="Kommentar" Width="*">
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.Header>
+                                        <TextBlock Text="&#xE71B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
+                                                   HorizontalAlignment="Center" ToolTip="Link zum Spiel oder Durchspielbericht: Klick öffnet den Dialog" />
+                                    </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding Comment}" TextWrapping="Wrap" Margin="4,2" />
+                                            <Button Style="{StaticResource LinkButton}" Click="OnLinkEdit" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Kommentar" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <!-- Höchstens zwei Zeilen, der Rest wird abgeschnitten; der volle Text steht im Feld unten -->
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Comment, Converter={StaticResource OneLine}}"
+                                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                                       LineHeight="20" LineStackingStrategy="BlockLineHeight" MaxHeight="40"
+                                                       VerticalAlignment="Center" Margin="4,2" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                     <DataGridTemplateColumn.CellEditingTemplate>
                                         <DataTemplate>
-                                            <TextBox Text="{Binding Comment, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" />
+                                            <TextBox Text="{Binding Comment, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap"
+                                                     MaxHeight="44" VerticalScrollBarVisibility="Auto" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellEditingTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="🔒" Width="Auto">
-                                    <DataGridTemplateColumn.HeaderStyle>
-                                        <Style TargetType="DataGridColumnHeader">
-                                            <Setter Property="ToolTip" Value="Kommentar sperren: bleibt bei „Neuer Monat“ und „Neues Jahr“ erhalten" />
-                                            <Setter Property="HorizontalContentAlignment" Value="Center" />
-                                        </Style>
-                                    </DataGridTemplateColumn.HeaderStyle>
+                                <DataGridTemplateColumn Width="Auto">
+                                    <DataGridTemplateColumn.Header>
+                                        <TextBlock Text="🔒" HorizontalAlignment="Center"
+                                                   ToolTip="Kommentar sperren: bleibt bei „Neuer Monat“ und „Neues Jahr“ erhalten" />
+                                    </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <ToggleButton Style="{StaticResource LockToggle}"
@@ -153,10 +230,7 @@
                                 <DataGridTemplateColumn Header="" Width="Auto">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button Content="📋" Click="OnLinkPaste" Padding="6,0" Margin="2,0" ToolTip="Link aus Zwischenablage einfügen (wird gekürzt)" />
-                                                <Button Content="✕" Click="OnGameDelete" Padding="6,0" Margin="2,0" ToolTip="Spiel löschen" />
-                                            </StackPanel>
+                                            <Button Content="✕" Click="OnGameDelete" Padding="6,0" Margin="2,0" ToolTip="Spiel löschen" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -175,10 +249,12 @@
                                          Text="{Binding SelectedItem.Comment, ElementName=GamesGrid, UpdateSourceTrigger=PropertyChanged}" />
                             </GroupBox>
 
-                            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" />
+                            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent" />
 
-                            <Border Grid.Column="2" BorderBrush="LightGray" BorderThickness="1">
-                                <markdig:MarkdownViewer x:Name="CommentPreview" />
+                            <Border Grid.Column="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="4">
+                                <markdig:MarkdownViewer x:Name="CommentPreview"
+                                                        Background="{DynamicResource ViewerBackgroundBrush}"
+                                                        Foreground="{DynamicResource ViewerForegroundBrush}" />
                             </Border>
                         </Grid>
                     </Grid>

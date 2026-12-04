@@ -53,13 +53,10 @@ public partial class MainWindow : Window
             });
             check.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(OnExtraClick));
 
-            var headerStyle = new Style(typeof(DataGridColumnHeader));
-            headerStyle.Setters.Add(new Setter(ToolTipProperty, $"Code im Beitrag: {field.Code}"));
-
+            // Der Tooltip hängt am Kopfinhalt; ein eigener HeaderStyle würde den Fluent-Stil (Dark Mode) ersetzen.
             var column = new DataGridTemplateColumn
             {
-                Header = field.Label,
-                HeaderStyle = headerStyle,
+                Header = new TextBlock { Text = field.Label, ToolTip = $"Code im Beitrag: {field.Code}" },
                 CellTemplate = new DataTemplate { VisualTree = check },
             };
             GamesGrid.Columns.Insert(index++, column);
@@ -86,9 +83,10 @@ public partial class MainWindow : Window
     void OnSettings(object sender, RoutedEventArgs e)
     {
         Commit();
-        var window = new SettingsWindow(this, _config.ExtraFields, ThreadUrl);
+        var window = new SettingsWindow(this, _config.ExtraFields, ThreadUrl, ThemeService.Choice);
         if (window.ShowDialog() != true || window.Fields is not { } fields) return;
         _config.ThreadUrl = window.ThreadUrl;
+        _config.Theme = window.Theme.ToString();
 
         // Entfernte Codes, die noch an Spielen hängen: nachfragen, damit nichts unsichtbar im Beitrag bleibt.
         var removed = _config.ExtraFields.Select(f => f.Code).Except(fields.Select(f => f.Code)).ToList();
@@ -105,13 +103,21 @@ public partial class MainWindow : Window
         }
 
         _config.ExtraFields = fields;
+        var saved = true;
         try { _store.SaveConfig(_config); }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Konfiguration konnte nicht gespeichert werden: " + ex.Message, "Zusatzfelder", MessageBoxButton.OK, MessageBoxImage.Error);
+            saved = false;
+            MessageBox.Show(this,
+                "Konfiguration konnte nicht gespeichert werden: " + ex.Message +
+                Environment.NewLine + Environment.NewLine + "Die Einstellungen gelten nur bis zum Beenden der App.",
+                "Einstellungen", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+        ThemeService.Apply(window.Theme);
         ReloadExtraColumns();
-        StatusText.Text = $"Einstellungen gespeichert ({fields.Count} Zusatzfeld(er)).";
+        StatusText.Text = saved
+            ? $"Einstellungen gespeichert ({fields.Count} Zusatzfeld(er))."
+            : "Einstellungen nur für diese Sitzung übernommen (Speichern fehlgeschlagen).";
     }
 
     // ---------- Dokument / Speichern ----------
@@ -276,15 +282,14 @@ public partial class MainWindow : Window
         p.Games.Remove(g);
     }
 
-    void OnLinkPaste(object sender, RoutedEventArgs e)
+    /// <summary>Der Link wird nur im Dialog gesetzt; die Tabelle zeigt nur, ob einer vorhanden ist.</summary>
+    void OnLinkEdit(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is not Game g) return;
-        string text;
-        try { text = Clipboard.GetText(); }
-        catch (Exception ex) { StatusText.Text = "Zwischenablage nicht lesbar: " + ex.Message; return; }
-        if (string.IsNullOrWhiteSpace(text)) { StatusText.Text = "Zwischenablage enthält keinen Text."; return; }
-        g.Link = text;
-        StatusText.Text = "Link eingefügt: " + g.Link;
+        Commit();
+        if (LinkWindow.Ask(this, g.Name, g.Link) is not { } link) return;
+        g.Link = link;
+        StatusText.Text = link.Length == 0 ? $"Link von „{g.Name}“ entfernt." : "Link gesetzt: " + g.Link;
     }
 
     /// <summary>„Fertig“/„Abgebrochen“ setzt automatisch auch „Gespielt“ (so wie im Beitrag üblich).</summary>
