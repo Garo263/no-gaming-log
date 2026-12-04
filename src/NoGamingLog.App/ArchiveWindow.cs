@@ -32,6 +32,9 @@ public sealed class ArchiveWindow : Window
         var archives = store.ListArchives();
         _list.ItemsSource = archives;
 
+        _viewer.SetResourceReference(Control.BackgroundProperty, "ViewerBackgroundBrush");
+        _viewer.SetResourceReference(Control.ForegroundProperty, "ViewerForegroundBrush");
+
         var tabs = new TabControl();
         tabs.Items.Add(new TabItem { Header = "Ansicht", Content = new Border { Child = _viewer } });
         tabs.Items.Add(new TabItem { Header = "Markdown", Content = _source });

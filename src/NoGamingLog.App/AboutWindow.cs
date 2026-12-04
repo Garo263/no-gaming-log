@@ -34,13 +34,14 @@ public sealed class AboutWindow : Window
             FontWeight = FontWeights.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
         });
-        panel.Children.Add(new TextBlock
+        var version = new TextBlock
         {
             Text = $"Version {AppInfo.Version} · {RuntimeInformation.FrameworkDescription}",
-            Foreground = System.Windows.Media.Brushes.Gray,
             HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Thickness(0, 2, 0, 12),
-        });
+        };
+        version.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+        panel.Children.Add(version);
 
         panel.Children.Add(Paragraph(
             "Hilft beim Pflegen des jährlich fortlaufenden Gaming-Logs im Forum von Nintendo-Online.de und erzeugt " +
@@ -88,7 +89,8 @@ public sealed class AboutWindow : Window
         var grid = new Grid { Margin = new Thickness(0, 0, 0, 4) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var l = new TextBlock { Text = label, Foreground = System.Windows.Media.Brushes.Gray };
+        var l = new TextBlock { Text = label };
+        l.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
         Grid.SetColumn(value, 1);
         grid.Children.Add(l);
         grid.Children.Add(value);

@@ -33,4 +33,7 @@ public sealed class AppConfig
     public string ThreadUrl { get; set; } = DefaultThreadUrl;
 
     public List<ExtraField> ExtraFields { get; set; } = [];
+
+    /// <summary>Darstellung: "System" (Windows-Einstellung), "Light" oder "Dark".</summary>
+    public string Theme { get; set; } = "System";
 }

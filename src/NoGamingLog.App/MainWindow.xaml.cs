@@ -86,9 +86,11 @@ public partial class MainWindow : Window
     void OnSettings(object sender, RoutedEventArgs e)
     {
         Commit();
-        var window = new SettingsWindow(this, _config.ExtraFields, ThreadUrl);
+        var window = new SettingsWindow(this, _config.ExtraFields, ThreadUrl, ThemeService.Choice);
         if (window.ShowDialog() != true || window.Fields is not { } fields) return;
         _config.ThreadUrl = window.ThreadUrl;
+        _config.Theme = window.Theme.ToString();
+        ThemeService.Apply(window.Theme);
 
         // Entfernte Codes, die noch an Spielen hängen: nachfragen, damit nichts unsichtbar im Beitrag bleibt.
         var removed = _config.ExtraFields.Select(f => f.Code).Except(fields.Select(f => f.Code)).ToList();
@@ -276,15 +278,14 @@ public partial class MainWindow : Window
         p.Games.Remove(g);
     }
 
-    void OnLinkPaste(object sender, RoutedEventArgs e)
+    /// <summary>Der Link wird nur im Dialog gesetzt; die Tabelle zeigt nur, ob einer vorhanden ist.</summary>
+    void OnLinkEdit(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is not Game g) return;
-        string text;
-        try { text = Clipboard.GetText(); }
-        catch (Exception ex) { StatusText.Text = "Zwischenablage nicht lesbar: " + ex.Message; return; }
-        if (string.IsNullOrWhiteSpace(text)) { StatusText.Text = "Zwischenablage enthält keinen Text."; return; }
-        g.Link = text;
-        StatusText.Text = "Link eingefügt: " + g.Link;
+        Commit();
+        if (LinkWindow.Ask(this, g.Name, g.Link) is not { } link) return;
+        g.Link = link;
+        StatusText.Text = link.Length == 0 ? $"Link von „{g.Name}“ entfernt." : "Link gesetzt: " + g.Link;
     }
 
     /// <summary>„Fertig“/„Abgebrochen“ setzt automatisch auch „Gespielt“ (so wie im Beitrag üblich).</summary>
