@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NoGamingLog.App/NoGamingLog.App.csproj" />
+    <Project Path="src/NoGamingLog.Core/NoGamingLog.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NoGamingLog.Tests/NoGamingLog.Tests.csproj" />
+  </Folder>
+</Solution>
