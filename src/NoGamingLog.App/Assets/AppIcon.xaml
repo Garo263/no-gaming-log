@@ -1,0 +1,147 @@
+<!--
+  Anwendungssymbol als Vektorzeichnung (256 x 256): Gamepad im Stil eines Super-Nintendo-Controllers
+  über einem Log-Blatt. Eigene Gestaltung, kein Logo und keine Marke von Dritten.
+  Quelle für Assets/app.ico (erzeugen mit tools/IconGen) und für das große Symbol im About-Fenster.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DrawingImage x:Key="AppIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 L256,0 L256,256 L0,256 Z">
+
+                <!-- Log-Blatt -->
+                <GeometryDrawing Brush="#F6F2E7">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#2B3A55" Thickness="6" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="46,14,164,200" RadiusX="14" RadiusY="14" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+                <!-- Kopfband mit Lochung -->
+                <GeometryDrawing Brush="#2B3A55">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="49,17,158,30" RadiusX="11" RadiusY="11" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#F6F2E7">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="88,32" RadiusX="5" RadiusY="5" />
+                            <EllipseGeometry Center="128,32" RadiusX="5" RadiusY="5" />
+                            <EllipseGeometry Center="168,32" RadiusX="5" RadiusY="5" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+                <!-- Zeilen: Kästchen, Haken, Textlinie -->
+                <GeometryDrawing Brush="White">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#2B3A55" Thickness="3" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="62,64,16,16" RadiusX="3" RadiusY="3" />
+                            <RectangleGeometry Rect="62,88,16,16" RadiusX="3" RadiusY="3" />
+                            <RectangleGeometry Rect="62,112,16,16" RadiusX="3" RadiusY="3" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#2E9E55" Thickness="5" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M65,72 L70,77 L79,64 M65,96 L70,101 L79,88" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#BFC7D6">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="92,68,100,8" RadiusX="4" RadiusY="4" />
+                            <RectangleGeometry Rect="92,92,76,8" RadiusX="4" RadiusY="4" />
+                            <RectangleGeometry Rect="92,116,90,8" RadiusX="4" RadiusY="4" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+                <!-- Controllerkörper (zwei runde Enden mit Steg) -->
+                <GeometryDrawing Brush="#DADBE0">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#3C4254" Thickness="6" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <CombinedGeometry GeometryCombineMode="Union">
+                            <CombinedGeometry.Geometry1>
+                                <CombinedGeometry GeometryCombineMode="Union">
+                                    <CombinedGeometry.Geometry1>
+                                        <EllipseGeometry Center="64,185" RadiusX="48" RadiusY="48" />
+                                    </CombinedGeometry.Geometry1>
+                                    <CombinedGeometry.Geometry2>
+                                        <EllipseGeometry Center="192,185" RadiusX="48" RadiusY="48" />
+                                    </CombinedGeometry.Geometry2>
+                                </CombinedGeometry>
+                            </CombinedGeometry.Geometry1>
+                            <CombinedGeometry.Geometry2>
+                                <RectangleGeometry Rect="64,150,128,70" RadiusX="20" RadiusY="20" />
+                            </CombinedGeometry.Geometry2>
+                        </CombinedGeometry>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+                <!-- Mittelfeld mit Start und Select -->
+                <GeometryDrawing Brush="#B7B9C4">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="102,166,52,38" RadiusX="9" RadiusY="9" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#565C70">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="112,182,16,8" RadiusX="4" RadiusY="4">
+                                <RectangleGeometry.Transform>
+                                    <RotateTransform Angle="-28" CenterX="120" CenterY="186" />
+                                </RectangleGeometry.Transform>
+                            </RectangleGeometry>
+                            <RectangleGeometry Rect="130,182,16,8" RadiusX="4" RadiusY="4">
+                                <RectangleGeometry.Transform>
+                                    <RotateTransform Angle="-28" CenterX="138" CenterY="186" />
+                                </RectangleGeometry.Transform>
+                            </RectangleGeometry>
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+                <!-- Steuerkreuz -->
+                <GeometryDrawing Brush="#3C4254">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup FillRule="Nonzero">
+                            <RectangleGeometry Rect="55,158,18,54" RadiusX="5" RadiusY="5" />
+                            <RectangleGeometry Rect="37,176,54,18" RadiusX="5" RadiusY="5" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+                <!-- Aktionstasten: Y grün, X blau, B gelb, A rot -->
+                <GeometryDrawing Brush="#3FA34D">
+                    <GeometryDrawing.Pen><Pen Brush="#2B3140" Thickness="2.5" /></GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="171,185" RadiusX="11" RadiusY="11" /></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#3B6FD1">
+                    <GeometryDrawing.Pen><Pen Brush="#2B3140" Thickness="2.5" /></GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="192,164" RadiusX="11" RadiusY="11" /></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#F2C230">
+                    <GeometryDrawing.Pen><Pen Brush="#2B3140" Thickness="2.5" /></GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="192,206" RadiusX="11" RadiusY="11" /></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#D8393B">
+                    <GeometryDrawing.Pen><Pen Brush="#2B3140" Thickness="2.5" /></GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="213,185" RadiusX="11" RadiusY="11" /></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+</ResourceDictionary>

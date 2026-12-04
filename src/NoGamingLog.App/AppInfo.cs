@@ -9,6 +9,14 @@ public static class AppInfo
     public const string GitHubUser = "Garo263";
     public const string RepoUrl = "https://github.com/Garo263/no-gaming-log";
 
+    /// <summary>Fenstersymbol aus der eingebetteten app.ico (wählt je nach Anzeige die passende Größe).</summary>
+    public static System.Windows.Media.ImageSource WindowIcon { get; } =
+        System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/app.ico"));
+
+    /// <summary>Vektorversion des Symbols für große Darstellungen (About-Fenster).</summary>
+    public static System.Windows.Media.ImageSource LargeIcon =>
+        (System.Windows.Media.ImageSource)System.Windows.Application.Current.FindResource("AppIcon");
+
     public static string Version
     {
         get
