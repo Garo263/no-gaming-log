@@ -21,12 +21,20 @@ public static class ThemeService
     public static void Initialize(string? setting)
     {
         // Wechselt Windows zwischen Hell und Dunkel, folgt die App mit (nur im Modus „System“).
-        SystemEvents.UserPreferenceChanged += (_, e) =>
-        {
-            if (e.Category == UserPreferenceCategory.General && Choice == ThemeChoice.System)
-                Application.Current?.Dispatcher.BeginInvoke(() => Apply(Choice));
-        };
+        // Das statische Ereignis wird beim Beenden abgemeldet, damit es die App nicht überlebt.
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        Application.Current.Exit += (_, _) => SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         Apply(Parse(setting));
+    }
+
+    static void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category != UserPreferenceCategory.General) return;
+        // Das Ereignis kommt nicht vom UI-Thread: Zustand und Registry erst dort lesen.
+        Application.Current?.Dispatcher.BeginInvoke(() =>
+        {
+            if (Choice == ThemeChoice.System) Apply(Choice);
+        });
     }
 
     public static void Apply(ThemeChoice choice)
@@ -58,6 +66,9 @@ public static class ThemeService
     {
         Set(r, "HeaderBackgroundBrush", dark ? "#173126" : "#254C3B");
         Set(r, "HeaderForegroundBrush", "#F2EFE4");
+        Set(r, "HeaderHoverBrush", "#26FFFFFF");
+        Set(r, "HeaderPressedBrush", "#40FFFFFF");
+        Set(r, "HeaderFocusBrush", "#1AFFFFFF");
         Set(r, "MutedBrush", dark ? "#A9B0A4" : "#5E635A");
         Set(r, "LineBrush", dark ? "#3A4A41" : "#D9D4C3");
         Set(r, "AccentBrush", dark ? "#BBA764" : "#254C3B");

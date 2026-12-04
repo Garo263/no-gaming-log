@@ -8,6 +8,7 @@ namespace NoGamingLog.App;
 public sealed class LinkWindow : Window
 {
     readonly TextBox _box = new();
+    readonly Button _open = new() { Content = "🌐 Öffnen", Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 6, 0) };
     readonly TextBlock _result = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
 
     LinkWindow(string gameName, string current)
@@ -23,7 +24,6 @@ public sealed class LinkWindow : Window
         _result.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
 
         var paste = new Button { Content = "📋 Aus Zwischenablage einfügen", Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 6, 0) };
-        var open = new Button { Content = "🌐 Öffnen", Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 6, 0) };
         var clear = new Button { Content = "Entfernen", Padding = new Thickness(10, 3, 10, 3) };
         var ok = new Button { Content = "OK", Width = 80, Margin = new Thickness(0, 0, 6, 0), IsDefault = true };
         var cancel = new Button { Content = "Abbrechen", Width = 80, IsCancel = true };
@@ -38,7 +38,7 @@ public sealed class LinkWindow : Window
             }
             catch (Exception ex) { _result.Text = "Zwischenablage nicht lesbar: " + ex.Message; }
         };
-        open.Click += (_, _) =>
+        _open.Click += (_, _) =>
         {
             try { AppInfo.OpenUrl(ForumUrlCleaner.Clean(_box.Text)); }
             catch (Exception ex) { _result.Text = "Link konnte nicht geöffnet werden: " + ex.Message; }
@@ -49,7 +49,7 @@ public sealed class LinkWindow : Window
 
         var tools = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
         tools.Children.Add(paste);
-        tools.Children.Add(open);
+        tools.Children.Add(_open);
         tools.Children.Add(clear);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
@@ -71,6 +71,7 @@ public sealed class LinkWindow : Window
     void ShowResult()
     {
         var cleaned = ForumUrlCleaner.Clean(_box.Text);
+        _open.IsEnabled = Uri.TryCreate(cleaned, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https";
         _result.Text = cleaned.Length == 0 ? "Kein Link gesetzt." : cleaned == _box.Text.Trim() ? "Wird so gespeichert." : "Wird gespeichert als: " + cleaned;
     }
 

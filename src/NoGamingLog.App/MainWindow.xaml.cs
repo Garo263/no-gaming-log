@@ -87,7 +87,6 @@ public partial class MainWindow : Window
         if (window.ShowDialog() != true || window.Fields is not { } fields) return;
         _config.ThreadUrl = window.ThreadUrl;
         _config.Theme = window.Theme.ToString();
-        ThemeService.Apply(window.Theme);
 
         // Entfernte Codes, die noch an Spielen hängen: nachfragen, damit nichts unsichtbar im Beitrag bleibt.
         var removed = _config.ExtraFields.Select(f => f.Code).Except(fields.Select(f => f.Code)).ToList();
@@ -104,13 +103,21 @@ public partial class MainWindow : Window
         }
 
         _config.ExtraFields = fields;
+        var saved = true;
         try { _store.SaveConfig(_config); }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Konfiguration konnte nicht gespeichert werden: " + ex.Message, "Zusatzfelder", MessageBoxButton.OK, MessageBoxImage.Error);
+            saved = false;
+            MessageBox.Show(this,
+                "Konfiguration konnte nicht gespeichert werden: " + ex.Message +
+                Environment.NewLine + Environment.NewLine + "Die Einstellungen gelten nur bis zum Beenden der App.",
+                "Einstellungen", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+        ThemeService.Apply(window.Theme);
         ReloadExtraColumns();
-        StatusText.Text = $"Einstellungen gespeichert ({fields.Count} Zusatzfeld(er)).";
+        StatusText.Text = saved
+            ? $"Einstellungen gespeichert ({fields.Count} Zusatzfeld(er))."
+            : "Einstellungen nur für diese Sitzung übernommen (Speichern fehlgeschlagen).";
     }
 
     // ---------- Dokument / Speichern ----------
