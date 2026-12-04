@@ -66,13 +66,27 @@
                     </GeometryDrawing.Geometry>
                 </GeometryDrawing>
 
-                <!-- Controllerkörper: gerader oberer Rand, zwei runde untere Enden -->
+                <!-- Controllerkörper: Kapsel aus zwei großen runden Enden und einem Steg, der oben und unten knapp zurückbleibt -->
                 <GeometryDrawing Brush="#DADBE0">
                     <GeometryDrawing.Pen>
                         <Pen Brush="#3C4254" Thickness="6" LineJoin="Round" />
                     </GeometryDrawing.Pen>
                     <GeometryDrawing.Geometry>
-                        <PathGeometry Figures="M40,137 L216,137 A24,24 0 0 1 240,161 L240,185 A48,48 0 0 1 192,233 Q128,215 64,233 A48,48 0 0 1 16,185 L16,161 A24,24 0 0 1 40,137 Z" />
+                        <CombinedGeometry GeometryCombineMode="Union">
+                            <CombinedGeometry.Geometry1>
+                                <CombinedGeometry GeometryCombineMode="Union">
+                                    <CombinedGeometry.Geometry1>
+                                        <EllipseGeometry Center="64,185" RadiusX="48" RadiusY="48" />
+                                    </CombinedGeometry.Geometry1>
+                                    <CombinedGeometry.Geometry2>
+                                        <EllipseGeometry Center="192,185" RadiusX="48" RadiusY="48" />
+                                    </CombinedGeometry.Geometry2>
+                                </CombinedGeometry>
+                            </CombinedGeometry.Geometry1>
+                            <CombinedGeometry.Geometry2>
+                                <RectangleGeometry Rect="64,140,128,88" />
+                            </CombinedGeometry.Geometry2>
+                        </CombinedGeometry>
                     </GeometryDrawing.Geometry>
                 </GeometryDrawing>
 
