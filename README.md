@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Symbol von Nintendo-Online Gaming-Log: Controller über einem Log-Blatt">
+</p>
+
 # no-gaming-log
 Tool zum Pflegen des jährlich fortlaufenden Gaming-Logs auf Nintendo-Online.de
 
