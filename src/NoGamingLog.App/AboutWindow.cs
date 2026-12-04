@@ -19,11 +19,26 @@ public sealed class AboutWindow : Window
 
         var panel = new StackPanel { Margin = new Thickness(18) };
 
-        panel.Children.Add(new TextBlock { Text = AppInfo.Name, FontSize = 22, FontWeight = FontWeights.SemiBold });
+        panel.Children.Add(new Image
+        {
+            Source = AppInfo.LargeIcon,
+            Width = 128,
+            Height = 128,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 8),
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = AppInfo.Name,
+            FontSize = 22,
+            FontWeight = FontWeights.SemiBold,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        });
         panel.Children.Add(new TextBlock
         {
             Text = $"Version {AppInfo.Version} · {RuntimeInformation.FrameworkDescription}",
             Foreground = System.Windows.Media.Brushes.Gray,
+            HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Thickness(0, 2, 0, 12),
         });
 
