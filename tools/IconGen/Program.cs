@@ -16,7 +16,7 @@ static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("Aufruf: IconGen <AppIcon.xaml> <app.ico> [vorschau.png]");
+            Console.Error.WriteLine("Aufruf: IconGen <AppIcon.xaml> <app.ico> [icon.png [social-preview.png]]");
             return 1;
         }
 
@@ -27,11 +27,20 @@ static class Program
 
         var pngs = Sizes.Select(s => Render(source, s)).ToList();
         WriteIco(args[1], pngs);
-        if (args.Length > 2) File.WriteAllBytes(args[2], pngs[^1]);
-        if (args.Length > 3) File.WriteAllBytes(args[3], RenderSocial(source));
+        if (args.Length > 2) WriteFile(args[2], Render(source, ReadmeIconSize));
+        if (args.Length > 3) WriteFile(args[3], RenderSocial(source));
 
         Console.WriteLine($"{args[1]}: {Sizes.Length} Größen ({string.Join(", ", Sizes)})");
         return 0;
+    }
+
+    /// <summary>Feste Größe für das README-Bild, unabhängig von der Größenliste der .ico.</summary>
+    const int ReadmeIconSize = 256;
+
+    static void WriteFile(string path, byte[] data)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        File.WriteAllBytes(path, data);
     }
 
     /// <summary>Social-Preview für GitHub (1280 x 640): Symbol, Name und ein Satz zum Projekt.</summary>
