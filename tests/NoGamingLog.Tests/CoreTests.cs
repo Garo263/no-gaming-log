@@ -251,6 +251,29 @@ public class YearAndCommentTests
 public class StoreTests
 {
     [Fact]
+    public void DataDirectoryIsFoundOnlyForThisRepo()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "nogaminglog-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var own = Path.Combine(root, "own", "bin", "net11.0");
+            var foreign = Path.Combine(root, "foreign", "tools", "NoGamingLog");
+            Directory.CreateDirectory(own);
+            Directory.CreateDirectory(foreign);
+            File.WriteAllText(Path.Combine(root, "own", "NoGamingLog.slnx"), "");
+            Directory.CreateDirectory(Path.Combine(root, "foreign", ".git"));
+            File.WriteAllText(Path.Combine(root, "foreign", "Other.slnx"), "");
+
+            Assert.Equal(Path.Combine(root, "own", "data"), LogStore.ResolveDataDirectory(own));
+
+            var fallback = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NoGamingLog");
+            Assert.Equal(fallback, LogStore.ResolveDataDirectory(foreign));
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Fact]
     public void SaveLoadAndArchiveRoundTrip()
     {
         var dir = Path.Combine(Path.GetTempPath(), "nogaminglog-test-" + Guid.NewGuid().ToString("N"));
