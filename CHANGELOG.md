@@ -4,9 +4,9 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt [Keep a 
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-04
+## [1.0.0] - 2026-12-07
 
-Erster Release.
+Erster Release. Voraussetzungen: Windows und die [.NET-11-Desktop-Runtime](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 ### Hinzugefügt
 
@@ -17,7 +17,7 @@ Erster Release.
 - Lock (🔒): gesperrte Kommentare bleiben bei „Neuer Monat“ und „Neues Jahr“ erhalten.
 - Forum-Links werden automatisch gekürzt; Link und Zwischenablage-Einfügen im Link-Dialog (🔗 in der Tabelle zeigt, ob ein Link gesetzt ist).
 - „Neuer Monat“, „Neues Jahr“ (nur nicht abgeschlossene oder abgebrochene Spiele), Import eines bestehenden Beitrags und Archiv zum Ansehen und Wiederherstellen, jeweils mit automatischer Sicherung.
-- Automatisches Speichern im git-ignorierten Ordner `data/`; defekte Datendateien werden gesichert und es wird der neueste Archivstand geladen.
+- Automatisches Speichern in `%LocalAppData%\NoGamingLog` (beim Start aus dem Repo im git-ignorierten Ordner `data/`); defekte Datendateien werden gesichert und es wird der neueste Archivstand geladen.
 - Hell, Dunkel oder Windows-Einstellung (Fluent-Theme), Kopfband in der Farbwelt von Nintendo-Online.de, Kommentare in der Tabelle auf zwei Zeilen begrenzt.
 - Eigenes Anwendungssymbol (Controller im SNES-Stil über einem Log-Blatt), Über-Fenster mit Hinweis auf das inoffizielle Fan-Projekt, Button zum Öffnen des Threads, Einstellungen für Thread-Link, Darstellung und Zusatzfelder.
 - MIT-Lizenz.
