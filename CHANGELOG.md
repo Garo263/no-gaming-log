@@ -4,7 +4,7 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt [Keep a 
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-07
+## [1.0.0] - 2026-12-30
 
 Erster Release. Voraussetzungen: Windows und die [.NET-11-Desktop-Runtime](https://dotnet.microsoft.com/download/dotnet/11.0).
 
