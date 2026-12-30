@@ -73,14 +73,14 @@ public sealed partial class LogStore(string directory)
             warning = "Die gespeicherten Daten sind nicht lesbar (" + ex.Message + "). "
                 + (backup is null ? "" : $"Die Datei wurde gesichert als {Path.GetFileName(backup)}. ")
                 + (from is null ? "Es startet ein leerer Stand." : $"Geladen wurde der Archivstand vom {from}.");
-            return doc ?? LogDocument.CreateDefault();
+            return doc ?? new LogDocument();
         }
     }
 
     public static LogDocument LoadFile(string path)
     {
         using var stream = File.OpenRead(path);
-        return JsonSerializer.Deserialize<LogDocument>(stream, Options) ?? LogDocument.CreateDefault();
+        return JsonSerializer.Deserialize<LogDocument>(stream, Options) ?? new LogDocument();
     }
 
     public void Save(LogDocument doc) => WriteAtomic(FilePath, doc);

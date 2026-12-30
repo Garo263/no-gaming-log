@@ -524,7 +524,7 @@ public class ReviewFixTests
             var doc = store.LoadOrRecover(out var warning);
 
             Assert.NotNull(warning);
-            Assert.NotEmpty(doc.Platforms);
+            Assert.Empty(doc.Platforms);
         }
         finally
         {
@@ -624,5 +624,25 @@ public class ReviewFixTests2
         var game = ForumPostParser.Parse("## Switch\n* [Zelda [HD]](https://example.org/a) → ok").Platforms.Single().Games.Single();
         Assert.Equal("Zelda [HD]", game.Name);
         Assert.Equal("https://example.org/a", game.Link);
+    }
+}
+
+public class FirstStartTests
+{
+    [Fact]
+    public void FirstStartShowsSnesExample()
+    {
+        var store = new LogStore(Path.Combine(Path.GetTempPath(), "nogl-" + Guid.NewGuid()));
+
+        var platform = Assert.Single(store.Load().Platforms);
+
+        Assert.Equal("Super Nintendo Entertainment System", platform.Name);
+        Assert.Equal(
+            [
+                ("Super Mario World", true, false, false, "Welt 4 abgeschlossen"),
+                ("Super Metroid", false, true, false, ""),
+                ("The Legend of Zelda: A Link to the Past", true, false, true, "Der Eistempel hat mich gebrochen"),
+            ],
+            platform.Games.Select(g => (g.Name, g.Played, g.Completed, g.Aborted, g.Comment)));
     }
 }
