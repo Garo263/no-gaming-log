@@ -7,6 +7,10 @@ Tool zum Pflegen des jährlich fortlaufenden Gaming-Logs auf Nintendo-Online.de
 
 Inoffizielles Fan-Projekt: Es ist weder Teil von Nintendo-Online.de noch mit der Seite, deren Team oder Nintendo verbunden oder von ihnen unterstützt.
 
+## Voraussetzungen
+
+Windows und die [.NET-11-Desktop-Runtime](https://dotnet.microsoft.com/download/dotnet/11.0). Die Daten liegen in `%LocalAppData%\NoGamingLog`.
+
 ## Lizenz
 
 [MIT](LICENSE). Enthält Markdig (BSD-2-Clause) und Markdig.Wpf (MIT).

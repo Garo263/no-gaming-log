@@ -27,12 +27,20 @@ public sealed partial class LogStore(string directory)
     public string FilePath => Path.Combine(Directory, "gaming-log.json");
     string ArchiveDirectory => Path.Combine(Directory, "archiv");
 
-    /// <summary>Sucht ab dem Programmordner nach oben das Repo (.slnx/.git) und nutzt dessen data/-Ordner.</summary>
-    public static string ResolveDataDirectory()
+    /// <summary>Datei, an der dieses Repo erkannt wird. Ein fremdes .git/.slnx weiter oben zählt nicht.</summary>
+    const string RepoMarker = "NoGamingLog.slnx";
+
+    /// <summary>
+    /// Sucht ab dem Programmordner nach oben dieses Repo (<c>NoGamingLog.slnx</c>) und nutzt dessen data/-Ordner,
+    /// sonst %LocalAppData%/NoGamingLog.
+    /// </summary>
+    public static string ResolveDataDirectory() => ResolveDataDirectory(AppContext.BaseDirectory);
+
+    public static string ResolveDataDirectory(string startDirectory)
     {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        for (var dir = new DirectoryInfo(startDirectory); dir != null; dir = dir.Parent)
         {
-            if (dir.EnumerateFileSystemInfos("*.slnx").Any() || dir.EnumerateFileSystemInfos(".git").Any())
+            if (File.Exists(Path.Combine(dir.FullName, RepoMarker)))
                 return Path.Combine(dir.FullName, "data");
         }
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NoGamingLog");
