@@ -16,15 +16,20 @@ public sealed class LogDocument : ObservableObject
     /// <summary>Wird bei jeder Änderung an Dokument, Plattformen oder Spielen ausgelöst.</summary>
     public event EventHandler? Changed;
 
+    /// <summary>Beispielstand für den ersten Start, solange noch nichts gespeichert ist.</summary>
     public static LogDocument CreateDefault()
     {
-        var doc = new LogDocument();
-        foreach (var name in new[]
+        var snes = new Platform { Name = "Super Nintendo Entertainment System" };
+        snes.Games.Add(new Game { Name = "Super Mario World", Played = true, Comment = "Welt 4 abgeschlossen" });
+        snes.Games.Add(new Game { Name = "Super Metroid", Completed = true });
+        snes.Games.Add(new Game
         {
-            "Game Boy (Nintendo Classics)", "Mobile", "Nintendo 64 (Nintendo Classics)",
-            "Nintendo Entertainment System (Nintendo Classics)", "Nintendo Switch", "Nintendo Switch 2", "PC",
-        })
-            doc.Platforms.Add(new Platform { Name = name });
+            Name = "The Legend of Zelda: A Link to the Past", Played = true, Aborted = true,
+            Comment = "Der Eistempel hat mich gebrochen",
+        });
+
+        var doc = new LogDocument();
+        doc.Platforms.Add(snes);
         return doc;
     }
 

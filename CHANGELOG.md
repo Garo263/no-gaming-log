@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen stehen in dieser Datei. Das Format folgt [Keep a 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-30
+
+### Geändert
+
+- Beim ersten Start zeigt die App statt leerer Plattformen ein Beispiel: „Super Nintendo Entertainment System“ mit drei Spielen. Sind die gespeicherten Daten nicht lesbar und gibt es kein Archiv, startet sie ganz leer.
+
 ## [1.0.0] - 2026-12-30
 
 Erster Release. Voraussetzungen: Windows und die [.NET-11-Desktop-Runtime](https://dotnet.microsoft.com/download/dotnet/11.0).
@@ -22,5 +28,6 @@ Erster Release. Voraussetzungen: Windows und die [.NET-11-Desktop-Runtime](https
 - Eigenes Anwendungssymbol (Controller im SNES-Stil über einem Log-Blatt), Über-Fenster mit Hinweis auf das inoffizielle Fan-Projekt, Button zum Öffnen des Threads, Einstellungen für Thread-Link, Darstellung und Zusatzfelder.
 - MIT-Lizenz.
 
-[Unreleased]: https://github.com/Garo263/no-gaming-log/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Garo263/no-gaming-log/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Garo263/no-gaming-log/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Garo263/no-gaming-log/releases/tag/v1.0.0
